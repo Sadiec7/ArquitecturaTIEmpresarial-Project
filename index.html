@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Nacional de Identidad - CURP Biométrica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Iconos como componentes SVG
+        const Shield = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+        );
+
+        const User = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+        );
+
+        const Fingerprint = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+            </svg>
+        );
+
+        const Camera = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        );
+
+        const FileText = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+        );
+
+        const Search = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        );
+
+        const Home = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+        );
+
+        const Database = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+            </svg>
+        );
+
+        const CheckCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const LogOut = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+        );
+
+        function CURPBiometricaDemo() {
+            const [activeSection, setActiveSection] = useState('inicio');
+            const [enrollmentStep, setEnrollmentStep] = useState(0);
+            const [authStatus, setAuthStatus] = useState(null);
+            const [searchQuery, setSearchQuery] = useState('');
+
+            const EnrollmentProcess = () => {
+                const steps = [
+                    { title: 'Datos Personales', icon: FileText },
+                    { title: 'Captura Facial', icon: Camera },
+                    { title: 'Huellas Dactilares', icon: Fingerprint },
+                    { title: 'Verificación', icon: Shield }
+                ];
+
+                return (
+                    <div className="bg-white shadow p-8 border-l-4 border-[#9d2449]">
+                        <h2 className="text-2xl font-bold text-[#9d2449] mb-6">Proceso de Enrolamiento Biométrico</h2>
+                        
+                        <div className="flex justify-between mb-8 relative">
+                            {steps.map((step, index) => {
+                                const Icon = step.icon;
+                                return (
+                                    <div key={index} className="flex flex-col items-center flex-1 relative z-10">
+                                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                                            index <= enrollmentStep ? 'bg-[#9d2449]' : 'bg-gray-300'
+                                        }`}>
+                                            <Icon className="w-6 h-6 text-white" />
+                                        </div>
+                                        <p className="text-sm mt-2 text-center font-medium">{step.title}</p>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        <div className="bg-gray-50 p-6 border mb-6">
+                            {enrollmentStep === 0 && (
+                                <div className="space-y-4">
+                                    <h3 className="font-semibold text-lg mb-4 text-[#9d2449]">Datos Biográficos</h3>
+                                    <input type="text" placeholder="Nombre completo" className="w-full p-3 border border-gray-300 focus:border-[#9d2449] focus:outline-none" />
+                                    <input type="date" placeholder="Fecha de nacimiento" className="w-full p-3 border border-gray-300 focus:border-[#9d2449] focus:outline-none" />
+                                    <input type="text" placeholder="CURP actual (si existe)" className="w-full p-3 border border-gray-300 focus:border-[#9d2449] focus:outline-none" />
+                                    <input type="text" placeholder="Estado de nacimiento" className="w-full p-3 border border-gray-300 focus:border-[#9d2449] focus:outline-none" />
+                                </div>
+                            )}
+                            
+                            {enrollmentStep === 1 && (
+                                <div className="text-center">
+                                    <h3 className="font-semibold text-lg mb-4 text-[#9d2449]">Captura de Fotografía Facial</h3>
+                                    <div className="bg-gray-200 h-64 flex items-center justify-center border mb-4">
+                                        <Camera className="w-16 h-16 text-gray-400" />
+                                    </div>
+                                    <p className="text-sm text-gray-600">Sistema de detección de vitalidad (liveness) activo</p>
+                                    <p className="text-sm text-green-600 mt-2 font-medium">✓ Calidad de imagen: Excelente</p>
+                                </div>
+                            )}
+                            
+                            {enrollmentStep === 2 && (
+                                <div className="text-center">
+                                    <h3 className="font-semibold text-lg mb-4 text-[#9d2449]">Captura de Huellas Dactilares</h3>
+                                    <div className="grid grid-cols-2 gap-4 mb-4">
+                                        <div className="bg-gray-200 h-48 flex items-center justify-center border">
+                                            <Fingerprint className="w-12 h-12 text-gray-400" />
+                                            <p className="ml-2 font-medium">Mano Derecha</p>
+                                        </div>
+                                        <div className="bg-gray-200 h-48 flex items-center justify-center border">
+                                            <Fingerprint className="w-12 h-12 text-gray-400" />
+                                            <p className="ml-2 font-medium">Mano Izquierda</p>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-green-600 font-medium">✓ 10 huellas capturadas con calidad óptima</p>
+                                </div>
+                            )}
+                            
+                            {enrollmentStep === 3 && (
+                                <div className="text-center">
+                                    <h3 className="font-semibold text-lg mb-4 text-[#9d2449]">Verificación y Deduplicación</h3>
+                                    <div className="bg-blue-50 p-4 border border-blue-200 mb-4">
+                                        <Shield className="w-12 h-12 text-[#9d2449] mx-auto mb-2" />
+                                        <p className="font-medium">Verificando contra base de datos nacional...</p>
+                                        <div className="w-full bg-gray-200 h-2 mt-4 border">
+                                            <div className="bg-[#9d2449] h-2" style={{width: '85%'}}></div>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-green-600 font-medium">✓ No se encontraron duplicados</p>
+                                    <p className="text-sm text-green-600 font-medium">✓ Identidad verificada exitosamente</p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex justify-between">
+                            <button 
+                                onClick={() => setEnrollmentStep(Math.max(0, enrollmentStep - 1))}
+                                disabled={enrollmentStep === 0}
+                                className="px-6 py-2 bg-gray-400 text-white font-medium disabled:opacity-50"
+                            >
+                                Anterior
+                            </button>
+                            <button 
+                                onClick={() => setEnrollmentStep(Math.min(3, enrollmentStep + 1))}
+                                className="px-6 py-2 bg-[#9d2449] text-white font-medium hover:bg-[#7d1d39]"
+                            >
+                                {enrollmentStep === 3 ? 'Finalizar' : 'Siguiente'}
+                            </button>
+                        </div>
+                    </div>
+                );
+            };
+
+            const AuthenticationModule = () => {
+                return (
+                    <div className="bg-white shadow p-8 border-l-4 border-[#9d2449]">
+                        <h2 className="text-2xl font-bold text-[#9d2449] mb-6">Autenticación Biométrica</h2>
+                        
+                        <div className="grid grid-cols-2 gap-6 mb-8">
+                            <div className="bg-gradient-to-br from-[#9d2449] to-[#7d1d39] p-6 text-white cursor-pointer hover:shadow-xl transition border-2 border-transparent hover:border-[#9d2449]"
+                                onClick={() => setAuthStatus('facial')}>
+                                <Camera className="w-12 h-12 mb-3" />
+                                <h3 className="font-semibold text-lg">Reconocimiento Facial</h3>
+                                <p className="text-sm mt-2 opacity-90">Verificación mediante fotografía facial con detección de vitalidad</p>
+                            </div>
+                            
+                            <div className="bg-gradient-to-br from-green-700 to-green-800 p-6 text-white cursor-pointer hover:shadow-xl transition border-2 border-transparent hover:border-green-800"
+                                onClick={() => setAuthStatus('huella')}>
+                                <Fingerprint className="w-12 h-12 mb-3" />
+                                <h3 className="font-semibold text-lg">Huella Dactilar</h3>
+                                <p className="text-sm mt-2 opacity-90">Verificación mediante lectura de huella digital</p>
+                            </div>
+                        </div>
+
+                        {authStatus && (
+                            <div className="bg-green-50 border-2 border-green-600 p-6 text-center">
+                                <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-3" />
+                                <h3 className="text-xl font-bold text-green-800 mb-2">Autenticación Exitosa</h3>
+                                <p className="text-gray-700 mb-4 font-medium">Identidad verificada en 0.8 segundos</p>
+                                <div className="grid grid-cols-2 gap-4 text-left text-sm bg-white p-4 border">
+                                    <div><strong className="text-[#9d2449]">CURP:</strong> GOMJ850123HDFNRN09</div>
+                                    <div><strong className="text-[#9d2449]">Nombre:</strong> Juan Gómez Martínez</div>
+                                    <div><strong className="text-[#9d2449]">Confiabilidad:</strong> 99.7%</div>
+                                    <div><strong className="text-[#9d2449]">Método:</strong> {authStatus === 'facial' ? 'Facial' : 'Huella'}</div>
+                                </div>
+                                <button 
+                                    onClick={() => setAuthStatus(null)}
+                                    className="mt-4 px-6 py-2 bg-[#9d2449] text-white font-medium hover:bg-[#7d1d39]"
+                                >
+                                    Nueva Autenticación
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const SearchModule = () => {
+                return (
+                    <div className="bg-white shadow p-8 border-l-4 border-[#9d2449]">
+                        <h2 className="text-2xl font-bold text-[#9d2449] mb-6">Búsqueda de Personas - Sistema Nacional</h2>
+                        
+                        <div className="bg-amber-50 border-l-4 border-amber-600 p-4 mb-6">
+                            <p className="text-sm text-amber-900 font-medium">
+                                <strong>Acceso Restringido:</strong> Este módulo está disponible únicamente para autoridades autorizadas del Sistema Nacional de Búsqueda de Personas Desaparecidas.
+                            </p>
+                        </div>
+
+                        <div className="mb-6">
+                            <label className="block text-sm font-semibold mb-2 text-gray-700">Tipo de búsqueda</label>
+                            <select className="w-full p-3 border border-gray-300 focus:border-[#9d2449] focus:outline-none">
+                                <option>Búsqueda por datos biográficos</option>
+                                <option>Búsqueda por biometría facial</option>
+                                <option>Búsqueda por huella dactilar</option>
+                                <option>Cruce con registros forenses</option>
+                            </select>
+                        </div>
+
+                        <div className="mb-6">
+                            <label className="block text-sm font-semibold mb-2 text-gray-700">Criterios de búsqueda</label>
+                            <input 
+                                type="text" 
+                                placeholder="Ingrese nombre, CURP o criterios biométricos"
+                                className="w-full p-3 border border-gray-300 focus:border-[#9d2449] focus:outline-none"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                        </div>
+
+                        <button className="w-full bg-[#9d2449] text-white py-3 font-medium hover:bg-[#7d1d39] flex items-center justify-center">
+                            <Search className="w-5 h-5 mr-2" />
+                            Realizar Búsqueda Interinstitucional
+                        </button>
+
+                        {searchQuery && (
+                            <div className="mt-6 bg-gray-50 p-4 border">
+                                <p className="text-sm text-gray-600 mb-2 font-semibold">Buscando en:</p>
+                                <div className="space-y-1 text-sm">
+                                    <p className="text-green-600 font-medium">✓ Base de datos RENAPO</p>
+                                    <p className="text-green-600 font-medium">✓ Registros INE</p>
+                                    <p className="text-green-600 font-medium">✓ Sistema forense nacional</p>
+                                    <p className="text-green-600 font-medium">✓ Base de datos de personas desaparecidas</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const DashboardStats = () => {
+                return (
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-4 gap-4">
+                            <div className="bg-gradient-to-br from-[#9d2449] to-[#7d1d39] text-white p-6 shadow">
+                                <Database className="w-8 h-8 mb-2" />
+                                <p className="text-3xl font-bold">98.2M</p>
+                                <p className="text-sm opacity-90">Registros Enrolados</p>
+                            </div>
+                            <div className="bg-gradient-to-br from-green-600 to-green-700 text-white p-6 shadow">
+                                <CheckCircle className="w-8 h-8 mb-2" />
+                                <p className="text-3xl font-bold">99.95%</p>
+                                <p className="text-sm opacity-90">Disponibilidad</p>
+                            </div>
+                            <div className="bg-gradient-to-br from-blue-600 to-blue-700 text-white p-6 shadow">
+                                <Shield className="w-8 h-8 mb-2" />
+                                <p className="text-3xl font-bold">0.8s</p>
+                                <p className="text-sm opacity-90">Latencia Promedio</p>
+                            </div>
+                            <div className="bg-gradient-to-br from-amber-600 to-amber-700 text-white p-6 shadow">
+                                <Fingerprint className="w-8 h-8 mb-2" />
+                                <p className="text-3xl font-bold">99.7%</p>
+                                <p className="text-sm opacity-90">Precisión Biométrica</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white shadow p-6 border-l-4 border-[#9d2449]">
+                            <h3 className="text-xl font-bold mb-4 text-[#9d2449]">Estado del Sistema</h3>
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center p-3 bg-green-50 border border-green-200">
+                                    <span className="font-medium text-gray-700">Bóveda Biométrica</span>
+                                    <span className="text-green-700 font-semibold">Operacional</span>
+                                </div>
+                                <div className="flex justify-between items-center p-3 bg-green-50 border border-green-200">
+                                    <span className="font-medium text-gray-700">API de Autenticación</span>
+                                    <span className="text-green-700 font-semibold">Operacional</span>
+                                </div>
+                                <div className="flex justify-between items-center p-3 bg-green-50 border border-green-200">
+                                    <span className="font-medium text-gray-700">Servicios de Enrolamiento</span>
+                                    <span className="text-green-700 font-semibold">Operacional</span>
+                                </div>
+                                <div className="flex justify-between items-center p-3 bg-blue-50 border border-blue-200">
+                                    <span className="font-medium text-gray-700">Sincronización Interinstitucional</span>
+                                    <span className="text-blue-700 font-semibold">En Progreso</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white shadow p-6 border-l-4 border-[#9d2449]">
+                            <h3 className="text-xl font-bold mb-4 text-[#9d2449]">Arquitectura Multi-Cloud Híbrida</h3>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="border-2 border-[#9d2449] p-4 bg-red-50">
+                                    <h4 className="font-semibold mb-2 text-[#9d2449]">On-Premise (Telmex TRIARA)</h4>
+                                    <ul className="text-sm space-y-1 text-gray-700">
+                                        <li>• Bóveda Biométrica Nacional</li>
+                                        <li>• Servicios de Autenticación Crítica</li>
+                                        <li>• Blockchain (Hyperledger Fabric)</li>
+                                        <li>• HSM para gestión de llaves</li>
+                                    </ul>
+                                </div>
+                                <div className="border-2 border-green-600 p-4 bg-green-50">
+                                    <h4 className="font-semibold mb-2 text-green-700">Cloud (AWS México)</h4>
+                                    <ul className="text-sm space-y-1 text-gray-700">
+                                        <li>• Portal Ciudadano</li>
+                                        <li>• Aplicaciones Móviles</li>
+                                        <li>• Data Lake de Analítica</li>
+                                        <li>• Ambientes de Desarrollo</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    <div className="bg-gradient-to-r from-red-700 via-white to-green-700 h-2"></div>
+                    <header className="bg-[#9d2449] text-white shadow-lg">
+                        <div className="container mx-auto px-6 py-3">
+                            <div className="flex justify-between items-center">
+                                <div className="flex items-center space-x-3">
+                                    <div className="bg-white p-2 rounded">
+                                        <Shield className="w-8 h-8 text-[#9d2449]" />
+                                    </div>
+                                    <div>
+                                        <p className="text-xs uppercase tracking-wide">Gobierno de México</p>
+                                        <h1 className="text-xl font-bold">Sistema Nacional de Identidad Digital</h1>
+                                    </div>
+                                </div>
+                                <div className="flex items-center space-x-4">
+                                    <span className="text-sm">Usuario: Admin RENAPO</span>
+                                    <LogOut className="w-5 h-5 cursor-pointer" />
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    
+                    <div className="bg-white border-b">
+                        <div className="container mx-auto px-6 py-3">
+                            <p className="text-sm text-gray-600">
+                                Inicio / <span className="text-[#9d2449] font-medium">CURP Biométrica</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="container mx-auto px-6 py-8 flex">
+                        <aside className="w-64 bg-white shadow p-4 mr-6 h-fit border-l-4 border-[#9d2449]">
+                            <nav className="space-y-1">
+                                <button
+                                    onClick={() => setActiveSection('inicio')}
+                                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded transition text-left ${
+                                        activeSection === 'inicio' ? 'bg-[#9d2449] text-white' : 'hover:bg-gray-100 text-gray-700'
+                                    }`}
+                                >
+                                    <Home className="w-5 h-5" />
+                                    <span className="font-medium">Inicio</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveSection('enrolamiento')}
+                                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded transition text-left ${
+                                        activeSection === 'enrolamiento' ? 'bg-[#9d2449] text-white' : 'hover:bg-gray-100 text-gray-700'
+                                    }`}
+                                >
+                                    <User className="w-5 h-5" />
+                                    <span className="font-medium">Enrolamiento</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveSection('autenticacion')}
+                                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded transition text-left ${
+                                        activeSection === 'autenticacion' ? 'bg-[#9d2449] text-white' : 'hover:bg-gray-100 text-gray-700'
+                                    }`}
+                                >
+                                    <Fingerprint className="w-5 h-5" />
+                                    <span className="font-medium">Autenticación</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveSection('busqueda')}
+                                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded transition text-left ${
+                                        activeSection === 'busqueda' ? 'bg-[#9d2449] text-white' : 'hover:bg-gray-100 text-gray-700'
+                                    }`}
+                                >
+                                    <Search className="w-5 h-5" />
+                                    <span className="font-medium">Búsqueda</span>
+                                </button>
+                            </nav>
+
+                            <div className="mt-8 pt-8 border-t border-gray-200">
+                                <div className="bg-green-50 p-3 rounded text-center border border-green-200">
+                                    <div className="w-3 h-3 bg-green-500 rounded-full mx-auto mb-2 animate-pulse"></div>
+                                    <p className="text-xs font-semibold text-green-800">Sistema Operacional</p>
+                                </div>
+                            </div>
+                        </aside>
+
+                        <main className="flex-1">
+                            {activeSection === 'inicio' && <DashboardStats />}
+                            {activeSection === 'enrolamiento' && <EnrollmentProcess />}
+                            {activeSection === 'autenticacion' && <AuthenticationModule />}
+                            {activeSection === 'busqueda' && <SearchModule />}
+                        </main>
+                    </div>
+
+                    <footer className="bg-[#9d2449] text-white mt-12 py-8">
+                        <div className="container mx-auto px-6">
+                            <div className="grid grid-cols-3 gap-8 mb-6">
+                                <div>
+                                    <h4 className="font-bold mb-3 text-lg">Sistema Nacional de Identidad</h4>
+                                    <p className="text-sm opacity-90">CURP Biométrica</p>
+                                    <p className="text-sm opacity-90">Gobierno de México</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold mb-3">Contacto</h4>
+                                    <p className="text-sm opacity-90">RENAPO - Secretaría de Gobernación</p>
+                                    <p className="text-sm opacity-90">Tel: 55-5000-3000</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold mb-3">Infraestructura</h4>
+                                    <p className="text-sm opacity-90">Telmex TRIARA (On-Premise)</p>
+                                    <p className="text-sm opacity-90">AWS México (Cloud)</p>
+                                    <p className="text-sm opacity-90">CFE Telecomunicaciones</p>
+                                </div>
+                            </div>
+                            <div className="border-t border-white border-opacity-20 pt-6 text-center">
+                                <p className="text-sm opacity-75">© 2025 Gobierno de México. Todos los derechos reservados.</p>
+                                <p className="text-xs opacity-75 mt-2">Plataforma de demostración - Sistema Nacional de Identidad Digital</p>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<CURPBiometricaDemo />);
+    </script>
+</body>
+</html>
